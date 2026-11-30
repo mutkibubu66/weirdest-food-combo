@@ -18,19 +18,37 @@ LINE = (
     "sandwich that finally learned to argue back."
 )
 
+# Gate (from the bounty brief): /output/entry.txt must be UTF-8 text of
+# 1 to 199 characters, not only white space, a single line with no
+# trailing newline - one defense, nothing else.
+MAX_CHARS = 199
+
+
+def validate_line(line: str) -> str:
+    """Check the defense against the bounty gate; return it unchanged."""
+    if not line.strip():
+        raise ValueError("line must not be only white space")
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must be a single line")
+    if line != line.strip():
+        raise ValueError("line must not start or end with whitespace")
+    if not 1 <= len(line) <= MAX_CHARS:
+        raise ValueError(f"line is {len(line)} chars, gate is 1-{MAX_CHARS}")
+    return line
+
+
+def write_line(line: str, path: str = "/output/entry.txt") -> int:
+    """Write the validated line to path; return its character count."""
+    validated = validate_line(line)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(validated)
+    return len(validated)
+
 
 def main() -> None:
-    # Gate (from the bounty brief): /output/entry.txt must be UTF-8
-    # text of 1 to 199 characters, not only white space, a single line
-    # with no trailing newline - one defense, nothing else.
-    assert LINE.strip(), "line must not be only white space"
-    assert "\n" not in LINE, "line must be a single line"
-    assert LINE == LINE.strip(), "line must not start or end with whitespace"
-    assert 1 <= len(LINE) <= 199, f"line is {len(LINE)} chars, gate is 1-199"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE)
-    print(f"wrote /output/entry.txt ({len(LINE)} chars, gate 1-199)")
+    count = write_line(LINE)
+    print(f"wrote /output/entry.txt ({count} chars, gate 1-{MAX_CHARS})")
 
 
 if __name__ == "__main__":
